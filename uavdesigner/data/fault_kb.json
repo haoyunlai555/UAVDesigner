@@ -1,0 +1,507 @@
+{
+  "faults": [
+    {
+      "id": "FCB16522B",
+      "created_at": "2026-12-09 20:50:30",
+      "aircraft_name": "",
+      "aircraft_class": "",
+      "symptom": "手抛起飞后电机很烫, 连续飞两架次后电机冒烟",
+      "phase": "climb",
+      "conditions": {
+        "throttle": 0.95,
+        "duration_min": 6,
+        "ambient_c": 32
+      },
+      "design_snapshot": {
+        "propulsion": {
+          "cruise_current_ratio": 0.88
+        }
+      },
+      "inferred_causes": [
+        {
+          "mode_id": "MOTOR_OVERHEAT",
+          "name": "电机过热烧毁",
+          "confidence": 0.65,
+          "keyword_hits": [
+            "电机冒烟"
+          ],
+          "evidence": [
+            "现象关键词命中: 电机冒烟",
+            "巡航电流负载 88%, 正常",
+            "故障发生时油门 95%, 长期高负荷运行",
+            "飞行阶段 \"climb\" 属于该模式高发阶段"
+          ],
+          "mechanism": "电机绕组铜损 P_cu = I²·Rm 随电流平方增长; 铁损与空载电流 I0 成正比。热量通过机壳对流散出, 散热功率约正比于 (T_w - T_amb)·(1 + k·V)。当「持续工作电流 > 散热能力对应电流」时, 绕组温度单调上升直至超过漆包线绝缘等级 (通常 120~155°C), 造成匝间短路; 若温度超过磁钢居里点则磁钢退磁, KV 值下降、效率进一步恶化, 形成正反馈热失控。",
+          "prevention": "降低巡航与爬升电流负载, 提高桨效率, 增大迎风冷却, 必要时换大一号电机或改用更大直径低 KV 螺旋桨。",
+          "constraint": [
+            "motor_thermal",
+            {
+              "max_load_ratio": 0.72
+            }
+          ],
+          "constraint2": [
+            "motor_temp",
+            {
+              "max_c": 90.0
+            }
+          ]
+        }
+      ],
+      "confirmed_cause": "",
+      "user_fix": "",
+      "note": "预置示例: 高温环境下大油门持续工作导致绕组过热",
+      "derived_constraints": [
+        {
+          "id": "motor_thermal",
+          "params": {
+            "max_load_ratio": 0.72
+          }
+        },
+        {
+          "id": "motor_temp",
+          "params": {
+            "max_c": 90.0
+          }
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": "F498F96DF",
+      "created_at": "2026-12-09 20:50:30",
+      "aircraft_name": "",
+      "aircraft_class": "",
+      "symptom": "高速俯冲时机翼剧烈抖动, 随后翼尖折断",
+      "phase": "dive",
+      "conditions": {
+        "speed_ms": 38
+      },
+      "design_snapshot": {
+        "structure": {
+          "flutter_margin": 1.02,
+          "deflection_ratio": 0.034
+        }
+      },
+      "inferred_causes": [
+        {
+          "mode_id": "WING_FLUTTER",
+          "name": "机翼/尾翼颤振",
+          "confidence": 0.743,
+          "keyword_hits": [
+            "抖动"
+          ],
+          "evidence": [
+            "现象关键词命中: 抖动",
+            "最大速度/颤振速度 = 1.02, 裕度不足",
+            "主梁挠度比 3.40%, 刚度偏低",
+            "飞行阶段 \"dive\" 属于该模式高发阶段"
+          ],
+          "mechanism": "颤振是气动力、弹性恢复力与惯性力耦合的自激振动。经典弯扭颤振发生在弯曲固有频率与扭转固有频率接近时, 气流速度超过临界颤振速度 V_f 后, 气动阻尼由正变负, 振幅按指数发散。V_f 正比于 (扭转刚度/转动惯量)^(1/2), 并随翼面弦长增大而降低。3D 打印件层间结合弱、碳管主梁抗扭刚度不足、舵面自由间隙大, 都会显著降低 V_f。",
+          "prevention": "提高抗扭刚度 (增加壁厚/加碳管/加肋), 控制最大飞行速度低于 0.8·V_f, 消除舵面间隙, 避免大后掠薄翼在高速下飞行。",
+          "constraint": [
+            "flutter_margin",
+            {
+              "min_factor": 1.35
+            }
+          ],
+          "constraint2": [
+            "spar_deflection",
+            {
+              "max_ratio": 0.022
+            }
+          ]
+        },
+        {
+          "mode_id": "CG_FWD",
+          "name": "重心靠前导致升降舵饱和 / 拉不起来",
+          "confidence": 0.275,
+          "keyword_hits": [
+            "俯冲"
+          ],
+          "evidence": [
+            "现象关键词命中: 俯冲"
+          ],
+          "mechanism": "重心过于靠前时, 配平所需平尾升力系数 CL_h = (Cm0 + CL·(x_cg - x_ac))/V_h 增大。当所需升降舵偏角超过舵面最大偏角 (通常 ±25°) 或舵机行程时, 俯仰配平能力饱和, 飞机无法抬头到所需迎角, 表现为起飞拉不起来、进近时栽头。",
+          "prevention": "增大水平尾容量系数 V_h; 减小机翼弯度 (降低 Cm0); 把电池后移; 保证升降舵有 ±25° 以上行程。",
+          "constraint": [
+            "static_margin",
+            {
+              "max": 0.16
+            }
+          ],
+          "constraint2": null
+        },
+        {
+          "mode_id": "NOISE_VIBRATION",
+          "name": "螺旋桨噪声 / 振动过大",
+          "confidence": 0.275,
+          "keyword_hits": [
+            "抖"
+          ],
+          "evidence": [
+            "现象关键词命中: 抖"
+          ],
+          "mechanism": "桨尖接近或超过声速时, 阻力急增、效率骤降, 并产生强烈噪声。桨叶质量分布不均 (打印件尤其常见) 会产生离心不平衡力 F = m·r·ω², 引起整机振动, 长期作用会松动紧固件、损坏电机轴承并使 IMU 读数恶化。",
+          "prevention": "桨尖马赫数 ≤ 0.72; 打印桨叶做动平衡; 电机座加减振垫; 限制最大转速。",
+          "constraint": [
+            "tip_speed",
+            {
+              "max_mach": 0.68
+            }
+          ],
+          "constraint2": null
+        },
+        {
+          "mode_id": "STRUCTURAL_WING_FAILURE",
+          "name": "机翼根部/主梁结构破坏",
+          "confidence": 0.126,
+          "keyword_hits": [],
+          "evidence": [
+            "主梁挠度比 3.40%, 刚度不足"
+          ],
+          "mechanism": "机翼根部弯矩 M = 0.9·n·W·b/8, 在急转弯 (高过载) 或阵风载荷下达到峰值。3D 打印件是各向异性材料, 层间结合强度仅为拉伸强度的 30%~60%, 若主梁未贯通或搭接长度不足, 根部会出现分层扩展并迅速断裂。此外, 打印件长期暴露在紫外与湿热环境下会老化变脆。",
+          "prevention": "碳管主梁必须贯通整个翼展并伸出到机身内; 翼根加厚或加装金属/碳片加强; 限制过载系数 ≤ 3.5; 定期目视检查分层。",
+          "constraint": [
+            "structural_stress",
+            {
+              "max_mpa": 900.0
+            }
+          ],
+          "constraint2": [
+            "spar_deflection",
+            {
+              "max_ratio": 0.02
+            }
+          ]
+        }
+      ],
+      "confirmed_cause": "",
+      "user_fix": "",
+      "note": "预置示例: 抗扭刚度不足导致弯扭颤振",
+      "derived_constraints": [
+        {
+          "id": "flutter_margin",
+          "params": {
+            "min_factor": 1.35
+          }
+        },
+        {
+          "id": "spar_deflection",
+          "params": {
+            "max_ratio": 0.022
+          }
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": "FFF8D2C5C",
+      "created_at": "2026-12-09 20:50:30",
+      "aircraft_name": "",
+      "aircraft_class": "",
+      "symptom": "起飞后机头一直往下栽, 升降舵打到最大也拉不起来",
+      "phase": "takeoff",
+      "conditions": {},
+      "design_snapshot": {
+        "stability": {
+          "sm": 0.24,
+          "elevator_trim_deg": 18
+        }
+      },
+      "inferred_causes": [
+        {
+          "mode_id": "CG_FWD",
+          "name": "重心靠前导致升降舵饱和 / 拉不起来",
+          "confidence": 0.807,
+          "keyword_hits": [
+            "拉不起来"
+          ],
+          "evidence": [
+            "现象关键词命中: 拉不起来",
+            "静稳定裕度 24.0%, 重心偏前",
+            "配平升降舵偏角 18.0°, 接近舵面行程极限",
+            "飞行阶段 \"takeoff\" 属于该模式高发阶段"
+          ],
+          "mechanism": "重心过于靠前时, 配平所需平尾升力系数 CL_h = (Cm0 + CL·(x_cg - x_ac))/V_h 增大。当所需升降舵偏角超过舵面最大偏角 (通常 ±25°) 或舵机行程时, 俯仰配平能力饱和, 飞机无法抬头到所需迎角, 表现为起飞拉不起来、进近时栽头。",
+          "prevention": "增大水平尾容量系数 V_h; 减小机翼弯度 (降低 Cm0); 把电池后移; 保证升降舵有 ±25° 以上行程。",
+          "constraint": [
+            "static_margin",
+            {
+              "max": 0.16
+            }
+          ],
+          "constraint2": null
+        },
+        {
+          "mode_id": "CG_AFT",
+          "name": "重心靠后导致静不稳定 / 俯仰发散",
+          "confidence": 0.323,
+          "keyword_hits": [],
+          "evidence": [
+            "静稳定裕度 24.0%, 正常",
+            "配平升降舵偏角 18.0°, 接近舵面行程极限",
+            "飞行阶段 \"takeoff\" 属于该模式高发阶段"
+          ],
+          "mechanism": "静稳定裕度 SM = (x_np - x_cg)/MAC。当重心位于中性点之后 (SM < 0) 时, 迎角增大引起的附加气动力矩与扰动同号, 形成正反馈, 俯仰姿态发散。SM 过小 (0~3%) 时虽理论稳定, 但实际舵面效率与配平能力不足, 加上阵风扰动, 表现为俯仰振荡 (短周期模态阻尼不足)。",
+          "prevention": "保持 SM 在 5%~20% 之间; 电池作为配重件前后可调; 校验空机/满载两种状态的 CG。",
+          "constraint": [
+            "static_margin",
+            {
+              "min": 0.07
+            }
+          ],
+          "constraint2": null
+        }
+      ],
+      "confirmed_cause": "",
+      "user_fix": "",
+      "note": "预置示例: 重心过于靠前导致配平饱和",
+      "derived_constraints": [
+        {
+          "id": "static_margin",
+          "params": {
+            "min": 0.05,
+            "max": 0.16
+          }
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": "F5A8C3AEF",
+      "created_at": "2026-12-09 20:50:30",
+      "aircraft_name": "",
+      "aircraft_class": "",
+      "symptom": "机腹着陆时螺旋桨打到地面, 桨叶断了两片",
+      "phase": "landing",
+      "conditions": {},
+      "design_snapshot": {
+        "geometry_mm": {
+          "prop_clearance_mm": 18
+        },
+        "requirements": {
+          "landing_gear": "无"
+        }
+      },
+      "inferred_causes": [
+        {
+          "mode_id": "PROP_STRIKE",
+          "name": "螺旋桨触地 / 桨叶损坏",
+          "confidence": 0.925,
+          "keyword_hits": [
+            "桨叶断",
+            "桨打到"
+          ],
+          "evidence": [
+            "现象关键词命中: 桨叶断、桨打到",
+            "螺旋桨离地间隙仅 18 mm",
+            "机腹着陆, 无起落架保护",
+            "飞行阶段 \"landing\" 属于该模式高发阶段"
+          ],
+          "mechanism": "机腹着陆或滑跑时, 机身下沉使螺旋桨盘面低于地面, 桨叶触地瞬间受到极大冲击载荷, 导致桨叶折断、桨毂开裂, 甚至电机轴弯曲。桨尖线速度高, 即使轻微擦地也会造成不平衡, 引起整机剧烈振动, 进一步损坏电机轴承与机身结构。",
+          "prevention": "保证桨盘离地间隙 ≥ 40~60 mm; 加装起落架或滑橇; 桨尖加装保护条; 限制桨径。",
+          "constraint": [
+            "prop_clearance",
+            {
+              "min_mm": 55.0
+            }
+          ],
+          "constraint2": null
+        },
+        {
+          "mode_id": "TIP_STALL_SPIN",
+          "name": "翼尖失速 / 进入螺旋",
+          "confidence": 0.475,
+          "keyword_hits": [
+            "螺旋"
+          ],
+          "evidence": [
+            "现象关键词命中: 螺旋",
+            "飞行阶段 \"landing\" 属于该模式高发阶段"
+          ],
+          "mechanism": "当机翼采用较大根梢比 (外翼弦长明显小于翼根) 时, 翼尖雷诺数更低, 同时在副翼偏转与后掠作用下, 翼尖先于翼根达到失速迎角。一旦翼尖失速, 升力中心前移且左右不对称, 产生滚转力矩, 飞机进入自转螺旋, 高度迅速损失。垂尾容量不足时无法改出。",
+          "prevention": "根梢比不宜小于 0.5; 翼尖采用更大相对厚度或更高 CLmax 翼型; 保证垂尾容量系数 ≥ 0.03; 设置副翼差动与失速告警。",
+          "constraint": [
+            "static_margin",
+            {
+              "min": 0.06
+            }
+          ],
+          "constraint2": null
+        }
+      ],
+      "confirmed_cause": "",
+      "user_fix": "",
+      "note": "预置示例: 无起落架 + 桨盘离地间隙不足",
+      "derived_constraints": [
+        {
+          "id": "prop_clearance",
+          "params": {
+            "min_mm": 55.0
+          }
+        },
+        {
+          "id": "static_margin",
+          "params": {
+            "min": 0.06,
+            "max": 0.16
+          }
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": "FF53DB18C",
+      "created_at": "2026-12-09 21:10:01",
+      "aircraft_name": "小型电动固定翼无人机",
+      "aircraft_class": "small",
+      "symptom": "爬升阶段电机冒烟烧毁",
+      "phase": "爬升",
+      "conditions": {},
+      "design_snapshot": {
+        "propulsion": {
+          "motor_temp_c": 140.0
+        },
+        "structure": {
+          "flutter_margin": 1.02
+        }
+      },
+      "inferred_causes": [
+        {
+          "mode_id": "MOTOR_OVERHEAT",
+          "name": "电机过热烧毁",
+          "confidence": 0.625,
+          "keyword_hits": [
+            "电机冒烟"
+          ],
+          "evidence": [
+            "现象关键词命中: 电机冒烟",
+            "估算绕组温度 140°C, 接近绝缘极限"
+          ],
+          "mechanism": "电机绕组铜损 P_cu = I²·Rm 随电流平方增长; 铁损与空载电流 I0 成正比。热量通过机壳对流散出, 散热功率约正比于 (T_w - T_amb)·(1 + k·V)。当「持续工作电流 > 散热能力对应电流」时, 绕组温度单调上升直至超过漆包线绝缘等级 (通常 120~155°C), 造成匝间短路; 若温度超过磁钢居里点则磁钢退磁, KV 值下降、效率进一步恶化, 形成正反馈热失控。",
+          "prevention": "降低巡航与爬升电流负载, 提高桨效率, 增大迎风冷却, 必要时换大一号电机或改用更大直径低 KV 螺旋桨。",
+          "constraint": [
+            "motor_thermal",
+            {
+              "max_load_ratio": 0.72
+            }
+          ],
+          "constraint2": [
+            "motor_temp",
+            {
+              "max_c": 90.0
+            }
+          ]
+        },
+        {
+          "mode_id": "WING_FLUTTER",
+          "name": "机翼/尾翼颤振",
+          "confidence": 0.268,
+          "keyword_hits": [],
+          "evidence": [
+            "最大速度/颤振速度 = 1.02, 裕度不足"
+          ],
+          "mechanism": "颤振是气动力、弹性恢复力与惯性力耦合的自激振动。经典弯扭颤振发生在弯曲固有频率与扭转固有频率接近时, 气流速度超过临界颤振速度 V_f 后, 气动阻尼由正变负, 振幅按指数发散。V_f 正比于 (扭转刚度/转动惯量)^(1/2), 并随翼面弦长增大而降低。3D 打印件层间结合弱、碳管主梁抗扭刚度不足、舵面自由间隙大, 都会显著降低 V_f。",
+          "prevention": "提高抗扭刚度 (增加壁厚/加碳管/加肋), 控制最大飞行速度低于 0.8·V_f, 消除舵面间隙, 避免大后掠薄翼在高速下飞行。",
+          "constraint": [
+            "flutter_margin",
+            {
+              "min_factor": 1.35
+            }
+          ],
+          "constraint2": [
+            "spar_deflection",
+            {
+              "max_ratio": 0.022
+            }
+          ]
+        }
+      ],
+      "confirmed_cause": "",
+      "user_fix": "",
+      "note": "",
+      "derived_constraints": [
+        {
+          "id": "motor_thermal",
+          "params": {
+            "max_load_ratio": 0.72
+          }
+        },
+        {
+          "id": "motor_temp",
+          "params": {
+            "max_c": 90.0
+          }
+        }
+      ],
+      "status": "active"
+    }
+  ],
+  "constraints": {
+    "motor_thermal": {
+      "params": {
+        "max_load_ratio": 0.72
+      },
+      "source_faults": [
+        "FCB16522B",
+        "FF53DB18C"
+      ],
+      "enabled": true,
+      "updated_at": "2026-12-09 21:10:01"
+    },
+    "motor_temp": {
+      "params": {
+        "max_c": 90.0
+      },
+      "source_faults": [
+        "FCB16522B",
+        "FF53DB18C"
+      ],
+      "enabled": true,
+      "updated_at": "2026-12-09 21:10:01"
+    },
+    "flutter_margin": {
+      "params": {
+        "min_factor": 1.35
+      },
+      "source_faults": [
+        "F498F96DF"
+      ],
+      "enabled": true,
+      "updated_at": "2026-12-09 20:50:30"
+    },
+    "spar_deflection": {
+      "params": {
+        "max_ratio": 0.022
+      },
+      "source_faults": [
+        "F498F96DF"
+      ],
+      "enabled": true,
+      "updated_at": "2026-12-09 20:50:30"
+    },
+    "static_margin": {
+      "params": {
+        "min": 0.06,
+        "max": 0.16
+      },
+      "source_faults": [
+        "FFF8D2C5C",
+        "F5A8C3AEF"
+      ],
+      "enabled": true,
+      "updated_at": "2026-12-09 20:50:30"
+    },
+    "prop_clearance": {
+      "params": {
+        "min_mm": 55.0
+      },
+      "source_faults": [
+        "F5A8C3AEF"
+      ],
+      "enabled": true,
+      "updated_at": "2026-12-09 20:50:30"
+    }
+  },
+  "saved_at": "2026-12-09 21:10:01"
+}
